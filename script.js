@@ -14,6 +14,7 @@
    * ===================================================================== */
   let state;
   const ui = {
+    ovOpen: new Set(),
     route: 'dashboard',
     parishSearch: '',
     parishFilter: 'todas',
@@ -908,7 +909,8 @@
         <button class="btn btn-primary" id="new-course">${icon('plus')}<span>Novo curso</span></button>
       </div>
       ${state.courses.length ? `<div class="cards">${state.courses.map(c => courseCard(c, sel && sel.id === c.id)).join('')}</div>`
-        : `<div class="panel">${emptyState('book', 'Nenhum curso cadastrado', 'Crie um curso informando a meta de cursistas e as vagas de meninos e meninas. Depois, selecione as paróquias e monte as equipes.')}</div>`}`;
+        : `<div class="panel">${emptyState('book', 'Nenhum curso cadastrado', 'Crie um curso informando a meta de cursistas e as vagas de meninos e meninas. Depois, selecione as paróquias e monte as equipes.')}</div>`}
+      ${state.courses.length ? overviewHtml() : ''}`;
 
     el.querySelector('#new-course').addEventListener('click', () => openCourseForm());
     el.querySelectorAll('[data-course]').forEach(card => {
@@ -923,6 +925,147 @@
         if (act === 'delete') deleteCourse(c);
       }));
     });
+    el.querySelectorAll('[data-ov-parish]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.ovParish;
+      const open = !ui.ovOpen.has(id);
+      if (open) ui.ovOpen.add(id); else ui.ovOpen.delete(id);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.closest('.ov-parish').classList.toggle('is-open', open);
+      el.querySelector(`#ov-detail-${id}`).hidden = !open;
+    }));
+  }
+
+  /* ---------- Visão geral de todos os cursos (tela Cursos) ---------- */
+
+  /** Soma de cada grupo por paróquia em todos os cursos (cenário em uso de cada curso). */
+  function overviewData() {
+    const zero = () => ({ boys: 0, girls: 0, total: 0 });
+    const add = (t, a) => { t.boys += a.boys; t.girls += a.girls; t.total += a.boys + a.girls; };
+    const courses = state.courses.map(c => {
+      const s = getScenario(c);
+      return { course: c, scenario: s, sum: summaryOf(c, s), mont: montagemOf(c, s) };
+    });
+    const groupTotals = GROUPS.map(g => ({ key: g.key, label: g.label, area: g.area, t: zero() }));
+    const org = zero();
+    courses.forEach(x => {
+      x.mont.groups.forEach((g, i) => add(groupTotals[i].t, g));
+      add(org, x.mont.org.total);
+    });
+    const parishes = state.parishes.map(p => {
+      const per = courses.map(x => {
+        const inCourse = x.course.participantIds.includes(p.id) || hasAnyValue(x.scenario, p.id);
+        const groups = GROUPS.map(g => { const a = allocOf(x.scenario, p.id, g.key); return { boys: a.boys, girls: a.girls, total: a.boys + a.girls }; });
+        return { course: x.course, inCourse, groups, total: groups.reduce((n, g) => n + g.total, 0) };
+      });
+      const groups = GROUPS.map((g, i) => { const t = zero(); per.forEach(pc => add(t, pc.groups[i])); return Object.assign({ key: g.key, label: g.label, short: g.short }, t); });
+      const all = zero(); groups.forEach(g => add(all, g));
+      return { parish: p, per, groups, cursistas: groups[0], all, courseCount: per.filter(pc => pc.inCourse).length };
+    }).filter(x => x.courseCount > 0 || x.all.total > 0)
+      .sort((a, b) => b.courseCount - a.courseCount || b.cursistas.total - a.cursistas.total || byName(a.parish, b.parish));
+    const totals = { cursistas: zero(), interna: zero(), externa: zero(), total: zero() };
+    courses.forEach(x => { add(totals.cursistas, x.sum); add(totals.interna, x.mont.interna); add(totals.externa, x.mont.externa); add(totals.total, x.mont.total); });
+    return { courses, groupTotals, org, parishes, totals };
+  }
+
+  /** Barra horizontal empilhada meninos/meninas, com rótulo e total. */
+  function mfBar(label, t, max, extraLabel) {
+    const w = v => (max > 0 ? (v / max) * 100 : 0);
+    return `
+      <div class="bar-row" title="${esc(label)}: ${num(t.boys)} meninos, ${num(t.girls)} meninas">
+        <span class="bar-label">${esc(label)}${extraLabel || ''}</span>
+        <div class="bar-track">
+          <div class="bar-seg boys" style="width:${w(t.boys)}%"></div>
+          <div class="bar-seg girls ${t.boys && t.girls ? 'gap' : ''}" style="width:${w(t.girls)}%"></div>
+        </div>
+        <span class="bar-value ${t.total === 0 ? 'is-zero' : ''}">${num(t.total)}</span>
+      </div>`;
+  }
+
+  function overviewHtml() {
+    const d = overviewData();
+    const n = d.courses.length;
+    const legend = '<div class="legend"><span class="dot boys"></span><span>Meninos</span><span class="dot girls"></span><span>Meninas</span></div>';
+    const maxCur = Math.max(1, ...d.courses.map(x => x.sum.total));
+    const maxCLJ = Math.max(1, ...d.courses.map(x => x.mont.total.total));
+    const groupRows = d.groupTotals.map(g => ({ label: g.label, t: g.t })).concat([{ label: 'Organização', t: d.org }]);
+    const maxGroup = Math.max(1, ...groupRows.map(g => g.t.total));
+    const maxParish = Math.max(1, ...d.parishes.map(x => x.cursistas.total));
+    const short = c => c.name.replace(/^curso\s+(de\s+|do\s+|da\s+)?/i, '');
+
+    const parishRow = x => {
+      const id = x.parish.id;
+      const open = ui.ovOpen.has(id);
+      const maxG = Math.max(1, ...x.groups.map(g => g.total));
+      const chips = x.per.map(pc => `<span class="ov-chip ${pc.inCourse ? 'is-on' : ''}" title="${esc(pc.course.name)}${pc.inCourse ? '' : ' (não participa)'}">${esc(short(pc.course))}</span>`).join('');
+      return `
+        <div class="ov-parish ${open ? 'is-open' : ''}">
+          <div class="ov-row">
+            <button class="ov-name" data-ov-parish="${id}" aria-expanded="${open}" aria-controls="ov-detail-${id}">
+              <span class="ov-caret" aria-hidden="true">›</span><span class="ov-name-text" title="${esc(x.parish.name)}">${esc(x.parish.name.replace(/^Paróquia\s+/i, ''))}</span>
+            </button>
+            <span class="ov-count"><strong>${x.courseCount}</strong> ${x.courseCount === 1 ? 'curso' : 'cursos'}</span>
+            <span class="ov-chips">${chips}</span>
+            <div class="bar-track" title="${esc(x.parish.name)}: ${num(x.cursistas.boys)} meninos, ${num(x.cursistas.girls)} meninas cursistas">
+              <div class="bar-seg boys" style="width:${(x.cursistas.boys / maxParish) * 100}%"></div>
+              <div class="bar-seg girls ${x.cursistas.boys && x.cursistas.girls ? 'gap' : ''}" style="width:${(x.cursistas.girls / maxParish) * 100}%"></div>
+            </div>
+            <span class="bar-value ${x.cursistas.total === 0 ? 'is-zero' : ''}">${num(x.cursistas.total)}</span>
+          </div>
+          <div class="ov-detail" id="ov-detail-${id}" ${open ? '' : 'hidden'}>
+            <div class="ov-detail-grid">
+              <div>
+                <h4 class="h-sm">Pessoas da paróquia por grupo <span class="muted">(${n === 1 ? 'o curso' : `os ${n} cursos`} somados)</span></h4>
+                <div class="bars">${x.groups.map(g => mfBar(g.label, g, maxG)).join('')}</div>
+                <p class="muted small">Total de jovens e tios da paróquia: <strong>${num(x.all.total)}</strong> (${num(x.all.boys)} M · ${num(x.all.girls)} F)</p>
+              </div>
+              <div class="table-wrap">
+                <table class="table table-compact ov-table">
+                  <thead><tr><th>Grupo</th>${x.per.map(pc => `<th class="num ${pc.inCourse ? '' : 'is-muted'}" title="${esc(pc.course.name)}${pc.inCourse ? '' : ' (não participa)'}">${esc(short(pc.course))}</th>`).join('')}<th class="num">Total</th></tr></thead>
+                  <tbody>${x.groups.map((g, i) => `<tr><td>${esc(g.label)}</td>${x.per.map(pc => { const v = pc.groups[i]; return `<td class="num ${pc.inCourse ? '' : 'is-muted'}" title="${num(v.boys)} M · ${num(v.girls)} F">${v.total ? num(v.total) : '<span class="muted">–</span>'}</td>`; }).join('')}<td class="num"><strong>${num(g.total)}</strong></td></tr>`).join('')}</tbody>
+                  <tfoot><tr><td>Total</td>${x.per.map(pc => `<td class="num">${num(pc.total)}</td>`).join('')}<td class="num">${num(x.all.total)}</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    };
+
+    return `
+      <section class="panel ov">
+        <div class="panel-head">
+          <div><h2>${icon('grid')} Visão geral dos cursos</h2><p class="muted small">Soma ${n === 1 ? 'do curso cadastrado' : `dos ${n} cursos`}, usando o cenário em uso de cada um.</p></div>
+          ${legend}
+        </div>
+        <div class="stats">
+          ${statCard('users', 'Cursistas (todos os cursos)', num(d.totals.cursistas.total), `${num(d.totals.cursistas.boys)} meninos · ${num(d.totals.cursistas.girls)} meninas`)}
+          ${statCard('grid', 'Equipe interna', num(d.totals.interna.total), 'Cursistas, tios novos, monitores e organização')}
+          ${statCard('book', 'Equipe externa', num(d.totals.externa.total), 'Tios, monitores e coordenação externa')}
+          ${statCard('star', 'Total do CLJ', num(d.totals.total.total), `${num(d.totals.total.boys)} M · ${num(d.totals.total.girls)} F`)}
+        </div>
+
+        <div class="ov-charts">
+          <div>
+            <div class="ov-chart-head"><h3 class="h-sm">Cursistas por curso</h3></div>
+            <div class="bars">${d.courses.map(x => mfBar(x.course.name, x.sum, maxCur, x.sum.target.goal ? ` <span class="muted">/ ${num(x.sum.target.goal)}</span>` : '')).join('')}</div>
+          </div>
+          <div>
+            <div class="ov-chart-head"><h3 class="h-sm">Total do CLJ por curso</h3></div>
+            <div class="bars">${d.courses.map(x => mfBar(x.course.name, x.mont.total, maxCLJ)).join('')}</div>
+          </div>
+          <div class="ov-wide">
+            <div class="ov-chart-head"><h3 class="h-sm">Pessoas por grupo (todos os cursos)</h3></div>
+            <div class="bars">${groupRows.map(g => mfBar(g.label, g.t, maxGroup)).join('')}</div>
+          </div>
+        </div>
+
+        <div class="ov-chart-head ov-parish-head">
+          <h3 class="h-sm">Paróquias nos cursos</h3>
+          <span class="muted small">Ordenadas por número de cursos. Clique no nome para ver os grupos. A barra mostra os cursistas somados.</span>
+        </div>
+        ${d.parishes.length ? `<div class="ov-parishes">${d.parishes.map(parishRow).join('')}</div>`
+          : '<p class="muted center pad">Nenhuma paróquia selecionada nos cursos ainda.</p>'}
+        <p class="muted small mt">A organização (coordenadores, bem-estar, liturgia, folclore…) não é dividida por paróquia, por isso só entra no total por grupo.</p>
+      </section>`;
   }
 
   function courseCard(c, selected) {
