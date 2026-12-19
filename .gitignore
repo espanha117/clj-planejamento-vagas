@@ -1,0 +1,6 @@
+# Credenciais do site (nunca enviar)
+tools/.credenciais.json
+# Arquivos com dados pessoais / documentos internos
+*.xlsx
+*.pdf
+consideracoes-planejamento-cursos.txt

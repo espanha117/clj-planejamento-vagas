@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planejamento de Vagas · CLJ</title>
+  <meta name="description" content="Sistema de planejamento e distribuição de vagas dos cursos do CLJ.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f5d8a'/%3E%3Cpath d='M6 7h12M6 12h12M6 17h7' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Menu principal">
+      <div class="brand">
+        <div class="brand-icon" id="brand-icon"></div>
+        <div>
+          <div class="brand-name">Planejamento de Vagas</div>
+          <div class="brand-sub">CLJ · Curso de Liderança Juvenil</div>
+        </div>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-foot">
+        <div id="save-status" class="save-status">Dados salvos neste navegador</div>
+      </div>
+    </aside>
+    <div class="nav-overlay" id="nav-overlay"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menu"></button>
+        <h1 id="page-title">Dashboard</h1>
+        <div class="context" id="context"></div>
+      </header>
+      <div id="file-banner" class="file-banner" hidden></div>
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <noscript><p style="padding:24px">Este sistema precisa do JavaScript habilitado no navegador.</p></noscript>
+
+  <!-- Bibliotecas de exportação (locais, funcionam sem internet) -->
+  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="lib/jspdf.plugin.autotable.min.js"></script>
+  <script src="lib/xlsx.full.min.js"></script>
+
+  <!-- Aplicação -->
+  <script src="js/calc.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/filesync.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/gate.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

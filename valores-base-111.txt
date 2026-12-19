@@ -1,0 +1,70 @@
+VALORES BASE - MONTAGEM DO 111º CLJ
+Fonte: planilha "111 - Montagem Geral.xlsx", aba Montagem
+8 paróquias: Alpestre, Ametista do Sul, Castelinho, Constantina,
+Frederico Westphalen, Nonoai, Três Palmeiras e Trindade do Sul
+
+==================================================================
+RESUMO GERAL                         Masc.   Fem.   Total
+==================================================================
+INTERNA
+  Cursistas                            41     40      81
+  Tios novos                            9      9      18
+  Monitores da interna                  8      8      16
+  Organização (interna)                11      9      20
+  ----------------------------------------------------------------
+  TOTAL DA INTERNA                     69     66     135
+
+EXTERNA
+  Tios da externa                       8      8      16
+  Monitores da externa                 10     11      21
+  Organização (externa)                 3      3       6
+  ----------------------------------------------------------------
+  TOTAL DA EXTERNA                     21     22      43
+
+==================================================================
+TOTAL DO CLJ                           90     88     178
+==================================================================
+
+
+POR PARÓQUIA (o que foi usado no 111)
+------------------------------------------------------------------
+Cursistas ............ 4 a 6 de cada (9 a 12 por paróquia)
+                       média de ~10 por paróquia
+Tios novos ........... 1 casal por paróquia (FW: 2 casais)
+Monitores interna .... 0 a 2 de cada (média de 2 por paróquia)
+Tios externa ......... 1 casal por paróquia
+                       (Constantina: 2 casais; Nonoai: nenhum)
+Monitores externa .... 1 + 1 por paróquia
+                       (Castelinho 1+3, Constantina 2+1, FW 2+2)
+
+
+ORGANIZAÇÃO (por função)             Homens Mulheres Total
+------------------------------------------------------------------
+Interna
+  Coordenadores                         1      1       2
+  Tios Bem-Estar                        2      2       4
+  Liturgia                              3      3       6
+  Folclore                              3      3       6
+  Diretores Espirituais                 2      0       2
+  Outros(as)                            0      0       0
+Externa
+  Coordenação Externa                   1      1       2
+  Tios Coord. Externa                   2      2       4
+  ----------------------------------------------------------------
+  TOTAL DA ORGANIZAÇÃO                 14     12      26
+
+
+PROPORÇÕES ÚTEIS (referência para estimar outros tamanhos)
+------------------------------------------------------------------
+Para cada 10 cursistas, o 111 teve aproximadamente:
+  - 2 tios novos
+  - 2 monitores na interna
+  - 2 tios na externa
+  - 2,6 monitores na externa
+Total do CLJ = cerca de 2,2 vezes o número de cursistas
+  (81 cursistas -> 178 pessoas no total)
+Equipe externa = cerca de 1/4 do total (43 de 178)
+
+Observação: a organização (26) é praticamente fixa e não muda
+com o número de cursistas. As proporções acima servem só como
+estimativa; os números reais dependem de cada paróquia.
